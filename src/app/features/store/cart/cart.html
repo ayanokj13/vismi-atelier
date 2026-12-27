@@ -1,0 +1,170 @@
+<section class="cart-wrap">
+  <header class="page-head">
+    <span class="eyebrow">VISMI ATELIER</span>
+    <h1>My Shopping Bag</h1>
+  </header>
+
+  @if (cart.items().length === 0) {
+    <div class="empty-bag">
+      <p>Your bag is currently empty.</p>
+      <a routerLink="/products" class="btn">Explore Collections ↗</a>
+    </div>
+  } @else {
+    <div class="cart-layout">
+      <!-- Cart Items -->
+      <div class="items-col">
+        @for (item of cart.items(); track item.id) {
+          <article class="cart-item">
+            <a [routerLink]="['/products', item.product?.slug]" class="thumb">
+              @if (item.product?.images?.length) {
+                <img [src]="item.product!.images[0]" [alt]="item.product!.name">
+              }
+            </a>
+
+            <div class="item-body">
+              <div class="item-top">
+                <div>
+                  <a [routerLink]="['/products', item.product?.slug]" class="item-name">
+                    {{ item.product?.name }}
+                  </a>
+                  <p class="item-meta">
+                    Size: <strong>{{ item.size || 'M' }}</strong> ·
+                    {{ item.product?.price | currency: 'INR' : 'symbol' : '1.0-0' }} each
+                  </p>
+                </div>
+                <div class="line-total">
+                  {{ (item.product?.price ?? 0) * item.quantity | currency: 'INR' : 'symbol' : '1.0-0' }}
+                </div>
+              </div>
+
+              <div class="item-controls">
+                <div class="stepper">
+                  <button type="button" (click)="cart.updateQuantity(item.id, -1)" aria-label="Decrease quantity">−</button>
+                  <span>{{ item.quantity }}</span>
+                  <button type="button" (click)="cart.updateQuantity(item.id, 1)" aria-label="Increase quantity">+</button>
+                </div>
+
+                <button type="button" class="remove-btn" (click)="cart.removeItem(item.id)">
+                  Remove
+                </button>
+              </div>
+            </div>
+          </article>
+        }
+      </div>
+
+      <!-- Summary & Checkout Panel -->
+      <aside class="summary-col">
+        <div class="summary-card">
+          <h2>Order Summary</h2>
+          <div class="summary-row">
+            <span>Items ({{ cart.itemCount() }})</span>
+            <span>{{ cart.subtotal() | currency: 'INR' : 'symbol' : '1.0-0' }}</span>
+          </div>
+          <div class="summary-row">
+            <span>Shipping</span>
+            <span class="free">Complimentary</span>
+          </div>
+          <div class="summary-row total-line">
+            <strong>Total</strong>
+            <strong>{{ cart.subtotal() | currency: 'INR' : 'symbol' : '1.0-0' }}</strong>
+          </div>
+
+          @if (!checkoutOpen()) {
+            <button type="button" class="btn full" (click)="openCheckout()">
+              Proceed to Checkout
+            </button>
+          } @else {
+            <form class="checkout-form" (ngSubmit)="placeOrder()">
+              <h3>Shipping & Delivery Contact</h3>
+              <p class="form-note">Your phone & address are saved for faster future checkouts.</p>
+
+              <div class="field">
+                <label for="c-name">Full Name *</label>
+                <input
+                  id="c-name"
+                  type="text"
+                  [ngModel]="fullName()"
+                  (ngModelChange)="fullName.set($event)"
+                  name="fullName"
+                  required
+                >
+              </div>
+
+              <div class="field">
+                <label for="c-phone">10-Digit Mobile Number *</label>
+                <input
+                  id="c-phone"
+                  type="tel"
+                  maxlength="10"
+                  inputmode="numeric"
+                  placeholder="9876543210"
+                  [ngModel]="phone()"
+                  (ngModelChange)="phone.set($event)"
+                  name="phone"
+                  required
+                >
+              </div>
+
+              <div class="field">
+                <label for="c-line1">Address Line *</label>
+                <input
+                  id="c-line1"
+                  type="text"
+                  placeholder="House/Flat, Street, Landmark"
+                  [ngModel]="line1()"
+                  (ngModelChange)="line1.set($event)"
+                  name="line1"
+                  required
+                >
+              </div>
+
+              <div class="field-row">
+                <div class="field">
+                  <label for="c-city">City *</label>
+                  <input
+                    id="c-city"
+                    type="text"
+                    [ngModel]="city()"
+                    (ngModelChange)="city.set($event)"
+                    name="city"
+                    required
+                  >
+                </div>
+                <div class="field">
+                  <label for="c-pin">Pincode *</label>
+                  <input
+                    id="c-pin"
+                    type="text"
+                    maxlength="6"
+                    inputmode="numeric"
+                    [ngModel]="pincode()"
+                    (ngModelChange)="pincode.set($event)"
+                    name="pincode"
+                    required
+                  >
+                </div>
+              </div>
+
+              <div class="field">
+                <label for="c-state">State</label>
+                <input
+                  id="c-state"
+                  type="text"
+                  [ngModel]="state()"
+                  (ngModelChange)="state.set($event)"
+                  name="state"
+                >
+              </div>
+
+              <button type="submit" class="btn full">Confirm & Place Order</button>
+              <button type="button" class="btn secondary full cancel-btn" (click)="checkoutOpen.set(false)">
+                Back to Summary
+              </button>
+            </form>
+          }
+        </div>
+      </aside>
+    </div>
+  }
+</section>

@@ -1,0 +1,131 @@
+<header class="page-head">
+  <div>
+    <span class="eyebrow">Customer Support</span>
+    <h1>Query Response</h1>
+  </div>
+  <span class="count-label">{{ filteredQueries().length }} shown</span>
+</header>
+
+<!-- Filter Tabs -->
+<div class="tabs">
+  <button
+    type="button"
+    class="tab"
+    [class.active]="statusFilter() === 'Pending Review'"
+    (click)="statusFilter.set('Pending Review')"
+  >
+    Pending Review ({{ counts().pending }})
+  </button>
+  <button
+    type="button"
+    class="tab"
+    [class.active]="statusFilter() === 'All'"
+    (click)="statusFilter.set('All')"
+  >
+    All ({{ counts().all }})
+  </button>
+  <button
+    type="button"
+    class="tab"
+    [class.active]="statusFilter() === 'Resolved'"
+    (click)="statusFilter.set('Resolved')"
+  >
+    Resolved ({{ counts().resolved }})
+  </button>
+</div>
+
+<!-- Queries Table -->
+<div class="table-wrap">
+  <table class="crm-table">
+    <thead>
+      <tr>
+        <th>Order ID</th>
+        <th>Customer</th>
+        <th>Customer Query</th>
+        <th>Status</th>
+        <th>Admin Reply</th>
+        <th>Action</th>
+      </tr>
+    </thead>
+    <tbody>
+      @for (q of filteredQueries(); track q.id) {
+        <tr>
+          <td data-label="Order ID">
+            <a [routerLink]="['/admin/orders', q.order_id]" class="order-link">
+              {{ q.order_code || q.order_id }}
+            </a>
+            <span class="sub">{{ q.created_at | date: 'mediumDate' }}</span>
+          </td>
+
+          <td data-label="Customer">
+            <strong>{{ q.customer_name || 'Customer' }}</strong>
+          </td>
+
+          <td data-label="Customer Query" class="msg-cell">
+            <p class="msg-text">{{ q.message }}</p>
+          </td>
+
+          <td data-label="Status">
+            <span class="status-badge" [class.resolved]="q.status === 'Resolved'">
+              {{ q.status }}
+            </span>
+          </td>
+
+          <td data-label="Admin Reply" class="msg-cell">
+            @if (q.admin_reply) {
+              <p class="reply-text">{{ q.admin_reply }}</p>
+              <span class="sub">Updated {{ q.updated_at | date: 'short' }}</span>
+            } @else {
+              <span class="muted">Awaiting reply</span>
+            }
+          </td>
+
+          <td data-label="Action">
+            <button
+              type="button"
+              class="btn secondary small"
+              (click)="openReplyBox(q.id, q.admin_reply)"
+            >
+              {{ activeReplyId() === q.id ? 'Close' : (q.admin_reply ? 'Edit Reply' : 'Reply') }}
+            </button>
+          </td>
+        </tr>
+
+        @if (activeReplyId() === q.id) {
+          <tr class="reply-row">
+            <td colspan="6">
+              <form class="reply-form" (ngSubmit)="submitReply(q.id)">
+                <label [for]="'reply-' + q.id">
+                  Direct Reply to {{ q.customer_name || 'Customer' }} ({{ q.order_code }})
+                </label>
+                <textarea
+                  [id]="'reply-' + q.id"
+                  rows="3"
+                  placeholder="Write a helpful response..."
+                  [ngModel]="replyDraft()"
+                  (ngModelChange)="replyDraft.set($event)"
+                  name="replyDraft"
+                  required
+                ></textarea>
+                <div class="reply-actions">
+                  <button type="submit" class="btn small">Send &amp; Mark Resolved</button>
+                  <button
+                    type="button"
+                    class="btn secondary small"
+                    (click)="activeReplyId.set(null)"
+                  >
+                    Cancel
+                  </button>
+                </div>
+              </form>
+            </td>
+          </tr>
+        }
+      } @empty {
+        <tr>
+          <td colspan="6" class="empty-cell">No queries found in this view.</td>
+        </tr>
+      }
+    </tbody>
+  </table>
+</div>

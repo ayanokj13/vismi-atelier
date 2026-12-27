@@ -1,0 +1,31 @@
+<div class="admin-top-bar">
+  <span>VISMI ATELIER · ADMIN CRM STUDIO</span>
+  <div class="top-links">
+    <a routerLink="/">← View Storefront</a>
+    <button type="button" (click)="auth.signOut()">Sign Out</button>
+  </div>
+</div>
+
+<div class="admin-shell">
+  <aside class="admin-nav">
+    <div class="admin-brand">
+      <strong>VISMI</strong>
+      <span>ADMIN CRM</span>
+    </div>
+
+    <nav class="nav-links">
+      <a routerLink="/admin/orders" routerLinkActive="active">Order Tracking</a>
+      <a routerLink="/admin/queries" routerLinkActive="active">
+        Customer Queries
+        @if (pendingQueryCount() > 0) {
+          <span class="badge">{{ pendingQueryCount() }}</span>
+        }
+      </a>
+      <a routerLink="/admin/products" routerLinkActive="active">Product Portal</a>
+    </nav>
+  </aside>
+
+  <main class="admin-content">
+    <router-outlet />
+  </main>
+</div>

@@ -1,1 +1,109 @@
 /* You can add global styles to this file, and also import other style files */
+:root {
+  --ivory: #f8f5ef;
+  --paper: #f1ece3;
+  --sand: #e8e0d4;
+  --ink: #292820;
+  --olive: #59604a;
+  --olive-dark: #414735;
+  --clay: #a96f58;
+  --muted: #777468;
+  --line: #ded8cd;
+  --danger: #9b493c;
+  --white: #ffffff;
+  --font-sans: 'DM Sans', sans-serif;
+  --font-serif: 'Playfair Display', serif;
+}
+
+*, *::before, *::after {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  margin: 0;
+  background: var(--ivory);
+  color: var(--ink);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+}
+
+h1, h2, h3, h4 {
+  font-family: var(--font-serif);
+  font-weight: 400;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+button, input, select, textarea {
+  font: inherit;
+}
+
+button {
+  cursor: pointer;
+}
+
+img {
+  max-width: 100%;
+  display: block;
+}
+
+.eyebrow {
+  display: inline-block;
+  font-size: 10px;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  color: var(--olive);
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  background: var(--olive);
+  color: var(--white);
+  padding: 13px 22px;
+  font-size: 10px;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  border: 1px solid var(--olive);
+  transition: background 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+
+  &:hover:not(:disabled) {
+    background: transparent;
+    color: var(--olive);
+  }
+
+  &.secondary {
+    background: transparent;
+    color: var(--olive);
+
+    &:hover:not(:disabled) {
+      background: var(--olive);
+      color: var(--white);
+    }
+  }
+
+  &.danger {
+    background: transparent;
+    border-color: var(--danger);
+    color: var(--danger);
+
+    &:hover:not(:disabled) {
+      background: var(--danger);
+      color: var(--white);
+    }
+  }
+
+  &:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+}

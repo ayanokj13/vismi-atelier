@@ -1,0 +1,104 @@
+@if (auth.authModalOpen()) {
+  <div class="backdrop" (click)="close()">
+    <div class="modal" role="dialog" aria-modal="true" (click)="$event.stopPropagation()">
+      <button type="button" class="close-btn" aria-label="Close" (click)="close()">✕</button>
+
+      <span class="eyebrow">VISMI ATELIER</span>
+      <h2>Welcome Back</h2>
+      <p class="sub">Sign in to manage your bag, orders, and saved details.</p>
+
+      <button type="button" class="google-btn" [disabled]="auth.loading()" (click)="continueWithGoogle()">
+        Continue with Google
+      </button>
+
+      <div class="divider">
+        <span>{{ mode() === 'otp' ? 'or use Email OTP' : 'or sign in with Email' }}</span>
+      </div>
+
+      @if (mode() === 'otp') {
+        @if (step() === 'email') {
+          <form (ngSubmit)="sendOtp()">
+            <label for="auth-email">Email Address</label>
+            <input
+              id="auth-email"
+              type="email"
+              [ngModel]="email()"
+              (ngModelChange)="email.set($event)"
+              name="email"
+              placeholder="you@example.com"
+              required
+            >
+            <button type="submit" class="btn full" [disabled]="auth.loading()">
+              {{ auth.loading() ? 'Sending...' : 'Send 6-Digit OTP' }}
+            </button>
+          </form>
+        } @else {
+          <form (ngSubmit)="verifyOtp()">
+            <p class="otp-note">Enter the 6-digit code sent to <strong>{{ email() }}</strong></p>
+            <label for="auth-otp">Verification Code</label>
+            <input
+              id="auth-otp"
+              type="text"
+              maxlength="6"
+              inputmode="numeric"
+              [ngModel]="otpCode()"
+              (ngModelChange)="otpCode.set($event)"
+              name="otp"
+              placeholder="123456"
+              required
+            >
+            <button type="submit" class="btn full" [disabled]="auth.loading()">
+              {{ auth.loading() ? 'Verifying...' : 'Verify & Continue' }}
+            </button>
+            <div class="otp-actions">
+              <button type="button" class="text-btn" (click)="step.set('email')">Change email</button>
+              <button type="button" class="text-btn" [disabled]="cooldown() > 0" (click)="sendOtp()">
+                {{ cooldown() > 0 ? 'Resend in ' + cooldown() + 's' : 'Resend OTP' }}
+              </button>
+            </div>
+          </form>
+        }
+        <div class="otp-actions">
+          <button type="button" class="text-btn" (click)="mode.set('password')">Use password instead</button>
+        </div>
+      } @else {
+        <form (ngSubmit)="signInWithPassword()">
+          <label for="pw-email">Email Address</label>
+          <input
+            id="pw-email"
+            type="email"
+            [ngModel]="email()"
+            (ngModelChange)="email.set($event)"
+            name="pwEmail"
+            placeholder="customer@vismi.test"
+            required
+          >
+          <label for="pw-pass">Password</label>
+          <input
+            id="pw-pass"
+            type="password"
+            [ngModel]="password()"
+            (ngModelChange)="password.set($event)"
+            name="pwPass"
+            placeholder="••••••••"
+            required
+          >
+          <button type="submit" class="btn full" [disabled]="auth.loading()">
+            {{ auth.loading() ? 'Signing in...' : 'Sign In' }}
+          </button>
+        </form>
+        <div class="otp-actions">
+          <button type="button" class="text-btn" (click)="mode.set('otp')">Use 6-digit Email OTP</button>
+        </div>
+      }
+
+      <div class="dev-bar">
+        <span>Sprint 4 Test Fill:</span>
+        <div>
+          <button type="button" class="chip" (click)="fillTestAccount('customer')">Customer</button>
+          <button type="button" class="chip" (click)="fillTestAccount('admin')">Admin</button>
+        </div>
+      </div>
+    </div>
+  </div>
+}

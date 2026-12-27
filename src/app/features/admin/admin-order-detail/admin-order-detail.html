@@ -1,0 +1,188 @@
+<div class="back-row">
+  <a routerLink="/admin/orders" class="back-link">← Back to All Orders</a>
+</div>
+
+@if (order(); as o) {
+  <header class="detail-head">
+    <div>
+      <span class="eyebrow">Order Detail</span>
+      <h1>{{ o.order_code }}</h1>
+      <p class="placed-meta">Placed on {{ o.created_at | date: 'medium' }}</p>
+    </div>
+    <span class="status-pill" [class.cancelled]="o.status === 'Cancelled'">{{ o.status }}</span>
+  </header>
+
+  <div class="detail-grid">
+    <!-- Left Column: Items Table + Customer Details + Linked Queries -->
+    <div class="left-col">
+      <!-- Order Items Table -->
+      <section class="panel">
+        <h2>Ordered Items</h2>
+        <div class="table-scroll">
+          <table class="items-table">
+            <thead>
+              <tr>
+                <th>Product</th>
+                <th>Size</th>
+                <th>Qty</th>
+                <th>Unit Price</th>
+                <th>Subtotal</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (item of o.items || []; track item.id) {
+                <tr>
+                  <td>
+                    <div class="prod-cell">
+                      @if (item.product?.images?.length) {
+                        <img [src]="item.product!.images[0]" [alt]="item.product!.name">
+                      }
+                      <span>{{ item.product?.name || 'Garment' }}</span>
+                    </div>
+                  </td>
+                  <td>{{ item.size || 'M' }}</td>
+                  <td>{{ item.quantity }}</td>
+                  <td>{{ item.price_at_purchase | currency: 'INR' : 'symbol' : '1.0-0' }}</td>
+                  <td>
+                    <strong>
+                      {{ item.price_at_purchase * item.quantity | currency: 'INR' : 'symbol' : '1.0-0' }}
+                    </strong>
+                  </td>
+                </tr>
+              }
+            </tbody>
+            <tfoot>
+              <tr>
+                <td colspan="4" class="total-label">Order Grand Total</td>
+                <td class="total-val">
+                  {{ o.total_amount | currency: 'INR' : 'symbol' : '1.0-0' }}
+                </td>
+              </tr>
+            </tfoot>
+          </table>
+        </div>
+      </section>
+
+      <!-- Customer & Shipping Card -->
+      <section class="panel">
+        <h2>Customer & Shipping</h2>
+        <div class="info-grid">
+          <div>
+            <span class="meta-label">Customer Name</span>
+            <strong>{{ o.customer?.full_name || '—' }}</strong>
+          </div>
+          <div>
+            <span class="meta-label">Email</span>
+            <strong>{{ o.customer?.email || '—' }}</strong>
+          </div>
+          <div>
+            <span class="meta-label">Phone / WhatsApp</span>
+            <strong>{{ o.phone }}</strong>
+          </div>
+          <div>
+            <span class="meta-label">Shipping Address</span>
+            <strong>
+              {{ o.shipping_address.line1 }}, {{ o.shipping_address.city }}
+              {{ o.shipping_address.state ? ', ' + o.shipping_address.state : '' }}
+              {{ o.shipping_address.pincode ? ' – ' + o.shipping_address.pincode : '' }}
+            </strong>
+          </div>
+        </div>
+      </section>
+
+      <!-- Linked Customer Queries -->
+      <section class="panel">
+        <h2>Linked Order Queries ({{ linkedQueries().length }})</h2>
+        @for (q of linkedQueries(); track q.id) {
+          <div class="query-card">
+            <div class="q-top">
+              <span class="q-badge" [class.resolved]="q.status === 'Resolved'">{{ q.status }}</span>
+              <span class="q-date">{{ q.created_at | date: 'short' }}</span>
+            </div>
+            <p class="q-text"><strong>Customer:</strong> {{ q.message }}</p>
+
+            @if (q.admin_reply) {
+              <p class="q-reply"><strong>Admin Reply:</strong> {{ q.admin_reply }}</p>
+            } @else {
+              <div class="quick-reply">
+                <input
+                  type="text"
+                  placeholder="Write a direct reply to resolve this query..."
+                  [ngModel]="replyDrafts()[q.id] || ''"
+                  (ngModelChange)="setReplyDraft(q.id, $event)"
+                >
+                <button type="button" class="btn small" (click)="sendReply(q.id)">Reply</button>
+              </div>
+            }
+          </div>
+        } @empty {
+          <p class="muted-note">No customer queries have been submitted for this order.</p>
+        }
+      </section>
+    </div>
+
+    <!-- Right Column: Fulfillment Update Form -->
+    <aside class="panel fulfillment-panel">
+      <h2>Update Fulfillment</h2>
+      <p class="hint">Changes sync immediately to the customer's Track Orders page.</p>
+
+      <form (ngSubmit)="saveFulfillment()">
+        <div class="field">
+          <label for="f-status">Delivery Status</label>
+          <select
+            id="f-status"
+            [ngModel]="status()"
+            (ngModelChange)="status.set($event)"
+            name="status"
+          >
+            @for (st of statuses; track st) {
+              <option [value]="st">{{ st }}</option>
+            }
+          </select>
+        </div>
+
+        <div class="field">
+          <label for="f-date">Estimated Delivery Date</label>
+          <input
+            id="f-date"
+            type="date"
+            [ngModel]="estimatedDelivery()"
+            (ngModelChange)="estimatedDelivery.set($event)"
+            name="estimatedDelivery"
+          >
+        </div>
+
+        <div class="field">
+          <label for="f-partner">Delivery Partner</label>
+          <input
+            id="f-partner"
+            type="text"
+            placeholder="e.g. BlueDart Express, Delhivery, DTDC"
+            [ngModel]="deliveryPartner()"
+            (ngModelChange)="deliveryPartner.set($event)"
+            name="deliveryPartner"
+          >
+        </div>
+
+        <div class="field">
+          <label for="f-code">Tracking / AWB Code</label>
+          <input
+            id="f-code"
+            type="text"
+            placeholder="e.g. BD774920184IN"
+            [ngModel]="trackingCode()"
+            (ngModelChange)="trackingCode.set($event)"
+            name="trackingCode"
+          >
+        </div>
+
+        <button type="submit" class="btn full">Save Fulfillment Changes</button>
+      </form>
+    </aside>
+  </div>
+} @else {
+  <div class="panel">
+    <p>Order not found.</p>
+    <a routerLink="/admin/orders" class="btn secondary">Return to Orders</a>
+  </div>
+}

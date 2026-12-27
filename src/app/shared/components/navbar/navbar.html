@@ -1,0 +1,37 @@
+<div class="announcement">Thoughtfully made · Designed to be yours</div>
+
+<header class="header">
+  <button
+    class="menu-btn"
+    type="button"
+    aria-label="Toggle menu"
+    (click)="toggleMenu()"
+  >
+    {{ mobileMenuOpen() ? '✕' : '☰' }}
+  </button>
+
+  <nav class="nav" [class.open]="mobileMenuOpen()">
+    <a routerLink="/" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }" (click)="closeMenu()">Home</a>
+    <a routerLink="/products" routerLinkActive="active" (click)="closeMenu()">Shop All</a>
+    <a routerLink="/orders" routerLinkActive="active" (click)="closeMenu()">Track Orders</a>
+    @if (auth.isAdmin()) {
+      <a routerLink="/admin/orders" class="admin-pill" (click)="closeMenu()">Admin CRM</a>
+    }
+  </nav>
+
+  <a class="brand" routerLink="/" (click)="closeMenu()">
+    <strong>VISMI</strong>
+    <span>ATELIER</span>
+  </a>
+
+  <div class="header-actions">
+    @if (auth.isLoggedIn()) {
+      <button type="button" class="link-btn" (click)="auth.signOut()">Sign Out</button>
+    } @else {
+      <button type="button" class="link-btn" (click)="auth.openAuthModal()">Sign In</button>
+    }
+    <a routerLink="/cart" class="bag-link" (click)="closeMenu()">
+      Bag <span class="bag-count">({{ cart.itemCount() }})</span>
+    </a>
+  </div>
+</header>

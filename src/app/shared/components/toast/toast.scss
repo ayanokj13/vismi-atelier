@@ -1,0 +1,27 @@
+.toast {
+  position: fixed;
+  bottom: 24px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: var(--ink);
+  color: var(--ivory);
+  padding: 13px 18px;
+  font-size: 12px;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  z-index: 120;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.2);
+  max-width: calc(100vw - 32px);
+
+  &.error {
+    background: var(--danger);
+  }
+
+  button {
+    border: 0;
+    background: none;
+    color: inherit;
+    font-size: 13px;
+  }
+}

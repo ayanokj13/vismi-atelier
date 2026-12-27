@@ -1,0 +1,39 @@
+<article class="card">
+  <a [routerLink]="['/products', product().slug]" class="image-wrap">
+    @if (product().images.length > 0) {
+      <img [src]="product().images[0]" [alt]="product().name" loading="lazy">
+    } @else {
+      <div class="placeholder">VISMI ATELIER</div>
+    }
+    @if (product().stock_qty === 0) {
+      <span class="badge sold-out">Sold Out</span>
+    }
+  </a>
+
+  <div class="info">
+    <a [routerLink]="['/products', product().slug]" class="title-link">
+      <span class="cat">{{ product().category }}</span>
+      <h3>{{ product().name }}</h3>
+    </a>
+    <div class="price">{{ product().price | currency: 'INR' : 'symbol' : '1.0-0' }}</div>
+
+    <div class="card-actions">
+      <button
+        type="button"
+        class="btn secondary small"
+        [disabled]="product().stock_qty === 0"
+        (click)="onAddToCart($event)"
+      >
+        Add to Cart
+      </button>
+      <button
+        type="button"
+        class="btn small"
+        [disabled]="product().stock_qty === 0"
+        (click)="onBuyNow($event)"
+      >
+        Buy Now
+      </button>
+    </div>
+  </div>
+</article>

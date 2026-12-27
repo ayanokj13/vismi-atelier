@@ -1,0 +1,149 @@
+@if (product(); as item) {
+  <section class="detail-wrap">
+    <nav class="breadcrumb">
+      <a routerLink="/">Home</a> /
+      <a routerLink="/products" [queryParams]="{ category: item.category }">{{ item.category }}</a> /
+      <span>{{ item.name }}</span>
+    </nav>
+
+    <div class="detail-grid">
+      <!-- Image Gallery -->
+      <div class="gallery">
+        <div class="main-img">
+          @if (item.images.length > 0) {
+            <img [src]="item.images[activeImageIndex()]" [alt]="item.name">
+          } @else {
+            <div class="placeholder">VISMI ATELIER</div>
+          }
+        </div>
+
+        @if (item.images.length > 1) {
+          <div class="thumbs">
+            @for (img of item.images; track img; let i = $index) {
+              <button
+                type="button"
+                class="thumb-btn"
+                [class.active]="activeImageIndex() === i"
+                (click)="activeImageIndex.set(i)"
+              >
+                <img [src]="img" [alt]="item.name + ' view ' + (i + 1)">
+              </button>
+            }
+          </div>
+        }
+      </div>
+
+      <!-- Product Info -->
+      <div class="info">
+        <span class="eyebrow">{{ item.category }}</span>
+        <h1>{{ item.name }}</h1>
+
+        <div class="price-row">
+          <span class="price">{{ item.price | currency: 'INR' : 'symbol' : '1.0-0' }}</span>
+          <span class="stock" [class.out]="item.stock_qty === 0">
+            {{ item.stock_qty > 0 ? 'In Stock (' + item.stock_qty + ' left)' : 'Out of Stock' }}
+          </span>
+        </div>
+
+        <!-- Size Selector -->
+        <div class="size-block">
+          <span class="label">Select Size</span>
+          <div class="size-pills">
+            @for (s of sizes; track s) {
+              <button
+                type="button"
+                class="size-pill"
+                [class.active]="selectedSize() === s"
+                (click)="selectedSize.set(s)"
+              >
+                {{ s }}
+              </button>
+            }
+          </div>
+        </div>
+
+        <!-- Primary Actions -->
+        <div class="action-bar">
+          <button
+            type="button"
+            class="btn secondary"
+            [disabled]="item.stock_qty === 0"
+            (click)="addToCart()"
+          >
+            Add to Cart
+          </button>
+          <button
+            type="button"
+            class="btn"
+            [disabled]="item.stock_qty === 0"
+            (click)="buyNow()"
+          >
+            Buy Now
+          </button>
+        </div>
+
+        <!-- Description -->
+        @if (item.description) {
+          <div class="desc-block">
+            <h3>The Piece</h3>
+            <p>{{ item.description }}</p>
+          </div>
+        }
+
+        <!-- Highlight Points -->
+        @if (item.highlights.length > 0) {
+          <div class="highlights-block">
+            <h3>Highlights</h3>
+            <ul>
+              @for (point of item.highlights; track point) {
+                <li>{{ point }}</li>
+              }
+            </ul>
+          </div>
+        }
+      </div>
+    </div>
+
+    <!-- Verified Reviews -->
+    <section class="reviews-section">
+      <div class="section-row">
+        <h2>Customer Reviews</h2>
+        @if (reviews().length > 0) {
+          <span class="rating-summary">★ {{ averageRating() }} / 5 ({{ reviews().length }})</span>
+        }
+      </div>
+
+      @for (rev of reviews(); track rev.id) {
+        <article class="review-card">
+          <div class="rev-head">
+            <strong>{{ rev.reviewer_name || 'Verified Customer' }}</strong>
+            <span class="stars">{{ '★'.repeat(rev.rating) }}{{ '☆'.repeat(5 - rev.rating) }}</span>
+          </div>
+          <p>{{ rev.comment }}</p>
+          <span class="rev-date">{{ rev.created_at | date: 'mediumDate' }}</span>
+        </article>
+      } @empty {
+        <p class="muted-note">No reviews yet. Customers can leave a review after delivery.</p>
+      }
+    </section>
+
+    <!-- Similar Products -->
+    @if (similarProducts().length > 0) {
+      <section class="similar-section">
+        <span class="eyebrow">You may also love</span>
+        <h2>Similar Pieces</h2>
+        <div class="similar-grid">
+          @for (sim of similarProducts(); track sim.id) {
+            <app-product-card [product]="sim" />
+          }
+        </div>
+      </section>
+    }
+  </section>
+} @else {
+  <section class="not-found">
+    <h2>Piece not found</h2>
+    <p>This item may no longer be available.</p>
+    <a routerLink="/products" class="btn">Back to Collections</a>
+  </section>
+}

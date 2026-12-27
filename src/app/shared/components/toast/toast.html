@@ -1,0 +1,6 @@
+@if (toastService.toast(); as t) {
+  <div class="toast" [class.error]="t.type === 'error'" role="status">
+    <span>{{ t.text }}</span>
+    <button type="button" (click)="toastService.dismiss()" aria-label="Dismiss">✕</button>
+  </div>
+}

@@ -1,0 +1,66 @@
+<section class="catalog-wrap">
+  <header class="catalog-head">
+    <span class="eyebrow">VISMI ATELIER</span>
+    <h1>All Collections</h1>
+    <p>Every piece is made in small batches with natural fabrics and considered finishes.</p>
+  </header>
+
+  <div class="toolbar">
+    <div class="tabs">
+      <button
+        type="button"
+        class="tab"
+        [class.active]="selectedCategory() === 'All'"
+        (click)="selectedCategory.set('All')"
+      >
+        All
+      </button>
+      @for (cat of categories(); track cat) {
+        <button
+          type="button"
+          class="tab"
+          [class.active]="selectedCategory() === cat"
+          (click)="selectedCategory.set(cat)"
+        >
+          {{ cat }}
+        </button>
+      }
+    </div>
+
+    <div class="controls">
+      <input
+        type="search"
+        placeholder="Search pieces..."
+        [ngModel]="searchQuery()"
+        (ngModelChange)="searchQuery.set($event)"
+        aria-label="Search products"
+      >
+      <select
+        [ngModel]="sortBy()"
+        (ngModelChange)="sortBy.set($event)"
+        aria-label="Sort products"
+      >
+        <option value="newest">Newest First</option>
+        <option value="price-asc">Price: Low to High</option>
+        <option value="price-desc">Price: High to Low</option>
+      </select>
+    </div>
+  </div>
+
+  <div class="grid">
+    @for (product of filteredProducts(); track product.id) {
+      <app-product-card [product]="product" />
+    } @empty {
+      <div class="empty">
+        <p>No pieces match your current filter.</p>
+        <button
+          type="button"
+          class="btn secondary"
+          (click)="selectedCategory.set('All'); searchQuery.set('')"
+        >
+          Reset Filters
+        </button>
+      </div>
+    }
+  </div>
+</section>

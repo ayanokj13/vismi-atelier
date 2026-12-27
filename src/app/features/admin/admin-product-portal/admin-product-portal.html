@@ -1,0 +1,250 @@
+<header class="page-head">
+  <div>
+    <span class="eyebrow">Catalogue Studio</span>
+    <h1>New Item Portal</h1>
+  </div>
+  <span class="count-label">{{ productService.allProducts().length }} total items</span>
+</header>
+
+<div class="portal-grid">
+  <!-- Left: Product Form -->
+  <section class="panel">
+    <h2>{{ editingId() ? 'Edit Product' : 'Add a New Piece' }}</h2>
+    <p class="hint">Preview your garment before publishing it live to the storefront.</p>
+
+    <div class="field">
+      <label for="p-name">Product Name *</label>
+      <input
+        id="p-name"
+        type="text"
+        placeholder="e.g. Mustard Bloom Chanderi Kurta"
+        [ngModel]="name()"
+        (ngModelChange)="onNameChange($event)"
+      >
+    </div>
+
+    <div class="row-2">
+      <div class="field">
+        <label for="p-slug">URL Slug *</label>
+        <input
+          id="p-slug"
+          type="text"
+          placeholder="mustard-bloom-chanderi-kurta"
+          [ngModel]="slug()"
+          (ngModelChange)="slug.set($event)"
+        >
+      </div>
+
+      <div class="field">
+        <label for="p-cat">Collection / Category *</label>
+        <select
+          id="p-cat"
+          [ngModel]="category()"
+          (ngModelChange)="category.set($event)"
+        >
+          @for (cat of presetCategories; track cat) {
+            <option [value]="cat">{{ cat }}</option>
+          }
+        </select>
+      </div>
+    </div>
+
+    <div class="row-2">
+      <div class="field">
+        <label for="p-price">Selling Price (₹) *</label>
+        <input
+          id="p-price"
+          type="number"
+          min="1"
+          placeholder="4850"
+          [ngModel]="price()"
+          (ngModelChange)="price.set($event)"
+        >
+      </div>
+
+      <div class="field">
+        <label for="p-stock">Stock Quantity *</label>
+        <input
+          id="p-stock"
+          type="number"
+          min="0"
+          [ngModel]="stockQty()"
+          (ngModelChange)="stockQty.set($event)"
+        >
+      </div>
+    </div>
+
+    <div class="field">
+      <label for="p-desc">Description</label>
+      <textarea
+        id="p-desc"
+        rows="3"
+        placeholder="Describe fabric, silhouette, and occasion..."
+        [ngModel]="description()"
+        (ngModelChange)="description.set($event)"
+      ></textarea>
+    </div>
+
+    <!-- Highlight Points Builder -->
+    <div class="field">
+      <label for="p-highlight">Highlight Points</label>
+      <div class="inline-add">
+        <input
+          id="p-highlight"
+          type="text"
+          placeholder="e.g. 100% Handloom Raw Silk"
+          [ngModel]="highlightInput()"
+          (ngModelChange)="highlightInput.set($event)"
+          (keydown.enter)="$event.preventDefault(); addHighlight()"
+        >
+        <button type="button" class="btn secondary small" (click)="addHighlight()">Add</button>
+      </div>
+
+      @if (highlights().length > 0) {
+        <ul class="highlight-tags">
+          @for (pt of highlights(); track $index; let i = $index) {
+            <li>
+              <span>{{ pt }}</span>
+              <button type="button" (click)="removeHighlight(i)" aria-label="Remove">✕</button>
+            </li>
+          }
+        </ul>
+      }
+    </div>
+
+    <!-- Multi-Image Uploader -->
+    <div class="field">
+      <label for="p-files">Product Photographs (JPG / PNG / WebP, max 5 MB each)</label>
+      <input
+        id="p-files"
+        type="file"
+        accept="image/jpeg,image/png,image/webp"
+        multiple
+        (change)="onFilesSelected($event)"
+      >
+      <div class="inline-add url-fallback">
+        <input
+          type="url"
+          placeholder="Or paste an image URL..."
+          [ngModel]="imageUrlInput()"
+          (ngModelChange)="imageUrlInput.set($event)"
+        >
+        <button type="button" class="btn secondary small" (click)="addImageUrl()">Add URL</button>
+      </div>
+
+      @if (images().length > 0) {
+        <div class="image-previews">
+          @for (img of images(); track $index; let i = $index) {
+            <div class="img-tile">
+              <img [src]="img" [alt]="'Upload ' + (i + 1)">
+              @if (i === 0) {
+                <span class="cover-badge">Cover</span>
+              } @else {
+                <button type="button" class="tile-btn cover" (click)="makeCoverImage(i)">Set Cover</button>
+              }
+              <button type="button" class="tile-btn remove" (click)="removeImage(i)" aria-label="Remove image">✕</button>
+            </div>
+          }
+        </div>
+      }
+    </div>
+
+    <!-- Form Actions -->
+    <div class="form-actions">
+      <button type="button" class="btn secondary" (click)="openPreview()">Preview</button>
+      <button type="button" class="btn secondary" (click)="saveProduct(false)">Save Draft</button>
+      <button type="button" class="btn" (click)="saveProduct(true)">Upload to Live</button>
+      @if (editingId()) {
+        <button type="button" class="text-reset" (click)="resetForm()">Cancel Edit</button>
+      }
+    </div>
+  </section>
+
+  <!-- Right: Existing Catalog Manager -->
+  <section class="panel">
+    <h2>Existing Catalogue</h2>
+    <p class="hint">Manage live pieces and hidden drafts.</p>
+
+    <div class="catalog-list">
+      @for (item of productService.allProducts(); track item.id) {
+        <article class="cat-row">
+          <div class="cat-thumb">
+            @if (item.images.length) {
+              <img [src]="item.images[0]" [alt]="item.name">
+            } @else {
+              <span>VISMI</span>
+            }
+          </div>
+
+          <div class="cat-info">
+            <h3>{{ item.name }}</h3>
+            <p>
+              {{ item.category }} ·
+              {{ item.price | currency: 'INR' : 'symbol' : '1.0-0' }} ·
+              Stock: {{ item.stock_qty }}
+            </p>
+            <span class="vis-badge" [class.draft]="!item.is_live">
+              {{ item.is_live ? 'Live on Storefront' : 'Hidden / Draft' }}
+            </span>
+          </div>
+
+          <div class="cat-actions">
+            <button type="button" class="mini-btn" (click)="editProduct(item)">Edit</button>
+            <button type="button" class="mini-btn" (click)="toggleVisibility(item)">
+              {{ item.is_live ? 'Hide' : 'Go Live' }}
+            </button>
+            <button type="button" class="mini-btn del" (click)="deleteProduct(item)">Delete</button>
+          </div>
+        </article>
+      } @empty {
+        <p class="hint">No products in the catalogue yet.</p>
+      }
+    </div>
+  </section>
+</div>
+
+<!-- Live Preview Modal -->
+@if (previewOpen()) {
+  <div class="modal-backdrop" (click)="previewOpen.set(false)">
+    <div class="preview-modal" (click)="$event.stopPropagation()">
+      <div class="modal-head">
+        <div>
+          <span class="eyebrow">Storefront Preview</span>
+          <h2>How Customers Will See This Piece</h2>
+        </div>
+        <button type="button" class="close-btn" (click)="previewOpen.set(false)">✕</button>
+      </div>
+
+      <div class="preview-body">
+        <div class="preview-card-col">
+          <span class="preview-label">Product Card View</span>
+          <app-product-card [product]="previewProduct()" />
+        </div>
+
+        <div class="preview-detail-col">
+          <span class="preview-label">Product Detail View</span>
+          <h3>{{ previewProduct().name }}</h3>
+          <p class="preview-price">
+            {{ previewProduct().price | currency: 'INR' : 'symbol' : '1.0-0' }} ·
+            <span>{{ previewProduct().stock_qty }} in stock</span>
+          </p>
+          <p class="preview-desc">{{ previewProduct().description }}</p>
+
+          @if (previewProduct().highlights.length > 0) {
+            <h4>Highlights</h4>
+            <ul>
+              @for (pt of previewProduct().highlights; track pt) {
+                <li>{{ pt }}</li>
+              }
+            </ul>
+          }
+        </div>
+      </div>
+
+      <div class="modal-foot">
+        <button type="button" class="btn secondary" (click)="previewOpen.set(false)">Back to Editor</button>
+        <button type="button" class="btn" (click)="saveProduct(true)">Upload to Live Now</button>
+      </div>
+    </div>
+  </div>
+}

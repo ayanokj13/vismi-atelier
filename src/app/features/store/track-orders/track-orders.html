@@ -1,0 +1,171 @@
+<section class="orders-wrap">
+  <header class="page-head">
+    <span class="eyebrow">VISMI ATELIER</span>
+    <h1>Track Your Orders</h1>
+    <p>Follow delivery milestones, raise an order query, or rate completed pieces.</p>
+  </header>
+
+  @for (order of myOrders(); track order.id) {
+    <article class="order-card">
+      <!-- Header -->
+      <div class="order-top">
+        <div>
+          <span class="order-code">{{ order.order_code }}</span>
+          <span class="order-date">Placed on {{ order.created_at | date: 'mediumDate' }}</span>
+        </div>
+        <div class="order-right">
+          <span class="status-badge" [class.cancelled]="order.status === 'Cancelled'">
+            {{ order.status }}
+          </span>
+          <strong class="order-total">
+            {{ order.total_amount | currency: 'INR' : 'symbol' : '1.0-0' }}
+          </strong>
+        </div>
+      </div>
+
+      <!-- Visual Tracking Line -->
+      @if (order.status === 'Cancelled') {
+        <div class="cancelled-banner">
+          This order was cancelled. If you have questions, use the query section below.
+        </div>
+      } @else {
+        <div class="tracker">
+          @for (step of steps; track step; let i = $index) {
+            <div class="track-step" [class.done]="i <= stepIndex(order.status)">
+              <div class="dot"></div>
+              <span>{{ step }}</span>
+            </div>
+          }
+        </div>
+      }
+
+      <!-- Delivery Details -->
+      <div class="delivery-box">
+        <div>
+          <span class="meta-label">Estimated Delivery</span>
+          <strong>
+            {{ order.estimated_delivery ? (order.estimated_delivery | date: 'mediumDate') : 'Awaiting dispatch update' }}
+          </strong>
+        </div>
+        <div>
+          <span class="meta-label">Delivery Partner</span>
+          <strong>{{ order.delivery_partner || 'Pending assignment' }}</strong>
+        </div>
+        <div>
+          <span class="meta-label">Tracking Code</span>
+          @if (order.tracking_code) {
+            <div class="code-row">
+              <strong>{{ order.tracking_code }}</strong>
+              <button type="button" class="copy-btn" (click)="copyTracking(order.tracking_code!)">Copy</button>
+            </div>
+          } @else {
+            <strong>—</strong>
+          }
+        </div>
+      </div>
+
+      <!-- Order Items + Review System (unlocked on Delivered / Cancelled) -->
+      <div class="items-list">
+        @for (item of order.items || []; track item.id) {
+          <div class="order-item">
+            <div class="item-info">
+              @if (item.product?.images?.length) {
+                <img [src]="item.product!.images[0]" [alt]="item.product!.name">
+              }
+              <div>
+                <a [routerLink]="['/products', item.product?.slug]" class="item-title">
+                  {{ item.product?.name || 'Garment' }}
+                </a>
+                <p>
+                  Size: {{ item.size || 'M' }} · Qty: {{ item.quantity }} ·
+                  {{ item.price_at_purchase | currency: 'INR' : 'symbol' : '1.0-0' }}
+                </p>
+              </div>
+            </div>
+
+            @if (canReview(order) && item.product_id) {
+              @if (hasReviewed(order.id, item.product_id)) {
+                <span class="reviewed-tag">✓ Review Submitted</span>
+              } @else {
+                <div class="review-box">
+                  <span class="meta-label">Rate this piece</span>
+                  <div class="star-picker">
+                    @for (star of [1, 2, 3, 4, 5]; track star) {
+                      <button
+                        type="button"
+                        class="star-btn"
+                        [class.filled]="star <= getRating(order.id, item.product_id)"
+                        (click)="setRating(order.id, item.product_id, star)"
+                      >
+                        ★
+                      </button>
+                    }
+                  </div>
+                  <div class="review-input-row">
+                    <input
+                      type="text"
+                      placeholder="Share your thoughts on fit & fabric (optional)"
+                      [ngModel]="reviewComments()[reviewKey(order.id, item.product_id)] || ''"
+                      (ngModelChange)="setComment(order.id, item.product_id, $event)"
+                    >
+                    <button
+                      type="button"
+                      class="btn small"
+                      (click)="submitReview(order, item.product_id)"
+                    >
+                      Submit Review
+                    </button>
+                  </div>
+                </div>
+              }
+            }
+          </div>
+        }
+      </div>
+
+      <!-- Query Section -->
+      <div class="query-section">
+        <button type="button" class="query-toggle" (click)="toggleQuerySection(order.id)">
+          <span>Order Queries ({{ getQueries(order.id).length }})</span>
+          <span>{{ openQueryOrderId() === order.id ? 'Hide −' : 'Ask / View +' }}</span>
+        </button>
+
+        @if (openQueryOrderId() === order.id) {
+          <div class="query-body">
+            @for (q of getQueries(order.id); track q.id) {
+              <div class="query-item">
+                <div class="q-head">
+                  <span class="q-status" [class.resolved]="q.status === 'Resolved'">{{ q.status }}</span>
+                  <span class="q-date">{{ q.created_at | date: 'short' }}</span>
+                </div>
+                <p class="q-msg"><strong>You:</strong> {{ q.message }}</p>
+                @if (q.admin_reply) {
+                  <p class="q-reply"><strong>VISMI Team:</strong> {{ q.admin_reply }}</p>
+                }
+              </div>
+            } @empty {
+              <p class="muted-note">No queries raised for this order yet.</p>
+            }
+
+            <form class="query-form" (ngSubmit)="submitQuery(order)">
+              <textarea
+                rows="2"
+                placeholder="Ask about delivery timing, alterations, or care instructions..."
+                [ngModel]="queryDrafts()[order.id] || ''"
+                (ngModelChange)="setQueryDraft(order.id, $event)"
+                [name]="'query_' + order.id"
+                required
+              ></textarea>
+              <button type="submit" class="btn small">Send Query</button>
+            </form>
+          </div>
+        }
+      </div>
+    </article>
+  } @empty {
+    <div class="empty-orders">
+      <p>You haven't placed any orders yet.</p>
+      <a routerLink="/products" class="btn">Start Shopping ↗</a>
+    </div>
+  }
+</section>

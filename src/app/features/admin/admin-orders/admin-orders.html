@@ -1,0 +1,134 @@
+<header class="page-head">
+  <div>
+    <span class="eyebrow">Order Management</span>
+    <h1>Order Tracking</h1>
+  </div>
+  <span class="count-label">{{ filteredOrders().length }} orders shown</span>
+</header>
+
+<!-- KPI Cards -->
+<section class="stats-grid">
+  <div class="stat-card">
+    <span>Total Orders</span>
+    <strong>{{ stats().total }}</strong>
+  </div>
+  <div class="stat-card">
+    <span>In Progress</span>
+    <strong>{{ stats().active }}</strong>
+  </div>
+  <div class="stat-card">
+    <span>Delivered</span>
+    <strong>{{ stats().delivered }}</strong>
+  </div>
+  <div class="stat-card">
+    <span>Cancelled</span>
+    <strong>{{ stats().cancelled }}</strong>
+  </div>
+</section>
+
+<!-- Filters & Search -->
+<div class="toolbar">
+  <div class="tabs">
+    <button
+      type="button"
+      class="tab"
+      [class.active]="statusFilter() === 'All'"
+      (click)="statusFilter.set('All')"
+    >
+      All
+    </button>
+    @for (st of statuses; track st) {
+      <button
+        type="button"
+        class="tab"
+        [class.active]="statusFilter() === st"
+        (click)="statusFilter.set(st)"
+      >
+        {{ st }}
+      </button>
+    }
+  </div>
+
+  <input
+    type="search"
+    class="search-input"
+    placeholder="Search Order ID, customer, phone..."
+    [ngModel]="searchQuery()"
+    (ngModelChange)="searchQuery.set($event)"
+    aria-label="Search orders"
+  >
+</div>
+
+<!-- Orders Table -->
+<div class="table-wrap">
+  <table class="crm-table">
+    <thead>
+      <tr>
+        <th>Order ID</th>
+        <th>Customer</th>
+        <th>Items</th>
+        <th>Total</th>
+        <th>Delivery Status</th>
+        <th>Est. Delivery</th>
+        <th>Partner / Code</th>
+        <th>Action</th>
+      </tr>
+    </thead>
+    <tbody>
+      @for (order of filteredOrders(); track order.id) {
+        <tr>
+          <td data-label="Order ID">
+            <strong class="code">{{ order.order_code }}</strong>
+            <span class="sub">{{ order.created_at | date: 'mediumDate' }}</span>
+          </td>
+          <td data-label="Customer">
+            <strong>{{ order.customer?.full_name || 'Customer' }}</strong>
+            <span class="sub">{{ order.phone }}</span>
+          </td>
+          <td data-label="Items">
+            {{ order.items?.length || 0 }} piece{{ (order.items?.length || 0) === 1 ? '' : 's' }}
+          </td>
+          <td data-label="Total">
+            <strong>{{ order.total_amount | currency: 'INR' : 'symbol' : '1.0-0' }}</strong>
+          </td>
+          <td data-label="Delivery Status">
+            <select
+              class="inline-control"
+              [ngModel]="order.status"
+              (ngModelChange)="onStatusChange(order.id, order.order_code, $event)"
+              aria-label="Order status"
+            >
+              @for (st of statuses; track st) {
+                <option [value]="st">{{ st }}</option>
+              }
+            </select>
+          </td>
+          <td data-label="Est. Delivery">
+            <input
+              type="date"
+              class="inline-control"
+              [ngModel]="order.estimated_delivery || ''"
+              (ngModelChange)="onDateChange(order.id, order.order_code, $event)"
+              aria-label="Estimated delivery date"
+            >
+          </td>
+          <td data-label="Partner / Code">
+            <span>{{ order.delivery_partner || '—' }}</span>
+            @if (order.tracking_code) {
+              <span class="sub">{{ order.tracking_code }}</span>
+            }
+          </td>
+          <td data-label="Action">
+            <a [routerLink]="['/admin/orders', order.id]" class="btn secondary small">
+              View Details
+            </a>
+          </td>
+        </tr>
+      } @empty {
+        <tr>
+          <td colspan="8" class="empty-cell">No orders match your current filter.</td>
+        </tr>
+      }
+    </tbody>
+  </table>
+</div>

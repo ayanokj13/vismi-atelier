@@ -1,0 +1,115 @@
+<!-- Editorial Hero -->
+<section class="hero">
+  <div class="hero-copy">
+    <span class="eyebrow">A considered kind of everyday</span>
+    <h1>Clothing that feels like <em>you.</em></h1>
+    <p>This wasn't bought off a shelf. This was made especially for you.</p>
+    <a class="btn" routerLink="/products">Explore the collection ↗</a>
+  </div>
+  <div class="hero-image" role="img" aria-label="VISMI ATELIER editorial"></div>
+</section>
+
+<!-- Collections Overview -->
+<section class="section">
+  <div class="section-head">
+    <span class="eyebrow">Find your expression</span>
+    <h2>Explore our collections</h2>
+    <p>Thoughtful silhouettes for the moments that make you, you.</p>
+  </div>
+
+  <div class="collections-grid">
+    @for (col of collectionCards; track col.name) {
+      <a class="collection-card" routerLink="/products" [queryParams]="{ category: col.name }">
+        <img [src]="col.image" [alt]="col.name" loading="lazy">
+        <div class="collection-label">
+          <h3>{{ col.name }}</h3>
+          <span>Explore collection ↗</span>
+        </div>
+      </a>
+    }
+  </div>
+</section>
+
+<!-- All Clothes Showcase -->
+<section class="section alt-bg" id="showcase">
+  <div class="section-head">
+    <span class="eyebrow">A fresh point of view</span>
+    <h2>New &amp; noteworthy</h2>
+    <p>Meet the pieces we're loving right now.</p>
+  </div>
+
+  <div class="filter-tabs" role="group" aria-label="Filter by collection">
+    <button
+      type="button"
+      class="tab"
+      [class.active]="activeCategory() === 'All'"
+      (click)="activeCategory.set('All')"
+    >
+      All
+    </button>
+    @for (cat of categories(); track cat) {
+      <button
+        type="button"
+        class="tab"
+        [class.active]="activeCategory() === cat"
+        (click)="activeCategory.set(cat)"
+      >
+        {{ cat }}
+      </button>
+    }
+  </div>
+
+  <div class="products-grid">
+    @for (product of filteredProducts(); track product.id) {
+      <app-product-card [product]="product" />
+    } @empty {
+      <p class="empty-msg">New pieces for this collection are being prepared.</p>
+    }
+  </div>
+
+  <div class="center-cta">
+    <a routerLink="/products" class="btn secondary">View Full Catalogue ↗</a>
+  </div>
+</section>
+
+<!-- Brand Story -->
+<section class="story">
+  <div class="story-image" role="img" aria-label="Craftsmanship at VISMI ATELIER"></div>
+  <div class="story-copy">
+    <span class="eyebrow">The thought behind every thread</span>
+    <h2>Made with you in mind.</h2>
+    <p>
+      At VISMI ATELIER, we believe what you wear should feel personal. We bring together
+      thoughtful design, expressive prints and considered details to create pieces that feel
+      at home in your everyday and special moments alike.
+    </p>
+    <a class="btn" routerLink="/products">Shop the Atelier ↗</a>
+  </div>
+</section>
+
+<!-- Quote Band -->
+<section class="quote">
+  <p>“This wasn't bought off a shelf. This was made especially for you.”</p>
+  <span>VISMI ATELIER · Made to feel personal</span>
+</section>
+
+<!-- Contact Strip -->
+<section class="contact-band">
+  <span class="eyebrow">We'd love to hear from you</span>
+  <h2>Let's Connect.</h2>
+  <p>Questions about sizing, custom fits, or an existing order? Reach us directly.</p>
+  <div class="contact-cards">
+    <a href="https://wa.me/918446119464" target="_blank" rel="noopener">
+      <span>WhatsApp</span>
+      <strong>+91 84461 19464 ↗</strong>
+    </a>
+    <a href="https://www.instagram.com/vismi_atelier/" target="_blank" rel="noopener">
+      <span>Instagram</span>
+      <strong>&#64;vismi_atelier ↗</strong>
+    </a>
+    <a href="mailto:vismi.atelier@gmail.com">
+      <span>Email</span>
+      <strong>vismi.atelier&#64;gmail.com</strong>
+    </a>
+  </div>
+</section>
